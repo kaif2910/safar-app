@@ -153,14 +153,10 @@
               <h2 class="section-title">⚡ Pre-Defined Quick Alerts</h2>
               <p class="section-subtitle">Click any card to instantly notify the owner. 100% Free & Anonymous.</p>
             </div>
-            <!-- WhatsApp Bridge Option -->
-            <label class="whatsapp-bridge-toggle" title="Enable WhatsApp emergency message generation">
-              <input type="checkbox" id="chk-whatsapp-bridge" checked>
-              <span class="wa-bridge-pill">
-                <span class="wa-icon">💬</span>
-                <span>WhatsApp Relay Ready</span>
-              </span>
-            </label>
+            <div class="mobile-notif-pill" title="Owner receives real-time notification in their mobile app">
+              <span class="live-pulse-dot"></span>
+              <span>Mobile Notification Active</span>
+            </div>
           </div>
 
           <div class="quick-alerts-grid" id="quick-alerts-grid">
@@ -350,9 +346,9 @@
           <p>Alerts hit the owner's smartphone instantly via push alerts and in-app sound notifications.</p>
         </div>
         <div class="feature-card">
-          <div class="feat-icon">💬</div>
-          <h3>WhatsApp Alert Bridge</h3>
-          <p>Optionally broadcast an urgent alert template directly to WhatsApp for rapid community response.</p>
+          <div class="feat-icon">📱</div>
+          <h3>Mobile Notification Tab</h3>
+          <p>Alerts and masked calls trigger instant notifications in the vehicle owner's SAFAR mobile app inbox & notification tray.</p>
         </div>
       </div>
     </section>
@@ -497,16 +493,17 @@
         </div>
       </div>
 
-      <!-- WhatsApp Direct Action Button -->
-      <div class="whatsapp-action-box">
-        <a id="btn-whatsapp-share" class="btn btn-whatsapp btn-block" href="#" target="_blank" rel="noopener">
-          <span>💬</span> <span>Send / Share via WhatsApp</span>
-        </a>
-        <span class="wa-action-hint">Opens pre-formatted urgent alert copy on WhatsApp</span>
+      <!-- Mobile Notification Confirmation Badge -->
+      <div class="mobile-notif-delivery-box">
+        <div class="notif-box-icon">📱</div>
+        <div class="notif-box-content">
+          <strong>Delivered to Owner's Mobile Notification Tab</strong>
+          <p>The vehicle owner's mobile device was alerted in real-time. They can view this report in their app's Inbox.</p>
+        </div>
       </div>
 
-      <div class="modal-actions-stacked" style="margin-top: 1rem;">
-        <button id="btn-close-success" class="btn btn-glass-cyan btn-block">Return to Portal</button>
+      <div class="modal-actions-stacked" style="margin-top: 1.25rem;">
+        <button id="btn-close-success" class="btn btn-primary btn-block">Done / Return</button>
       </div>
     </div>
   </div>
@@ -523,9 +520,6 @@
       <p class="call-safe-note">🛡️ SAFAR Encrypted Audio Relay • Masked Numbers</p>
       
       <div class="call-actions-row">
-        <a id="btn-whatsapp-call-ping" class="btn btn-whatsapp-pill" href="#" target="_blank" rel="noopener" title="Send WhatsApp Call Request">
-          <span>💬 WhatsApp Ping</span>
-        </a>
         <button id="btn-end-call" class="btn btn-danger-circle" title="End Call">
           <span>❌</span>
         </button>

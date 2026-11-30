@@ -114,6 +114,7 @@ class GlobalCallOverlay extends StatefulWidget {
 
 class _GlobalCallOverlayState extends State<GlobalCallOverlay> {
   String _lastRingId = '';
+  String _dismissedNotifId = '';
 
   @override
   Widget build(BuildContext c) {
@@ -183,6 +184,75 @@ class _GlobalCallOverlayState extends State<GlobalCallOverlay> {
           ),
         ),
       );
+    } else if (loggedIn) {
+      final unreadNotifs = s.myNotifs().where((n) => !n.read).toList();
+      if (unreadNotifs.isNotEmpty && unreadNotifs.first.id != _dismissedNotifId) {
+        final latest = unreadNotifs.first;
+        banner = wrap(
+          GlassCard(
+            margin: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            tint: SafarColors.primary,
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: const BoxDecoration(
+                    color: Color(0x220EA5E9),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.notifications_active, color: SafarColors.primary, size: 20),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'Incoming Alert',
+                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: SafarColors.primary),
+                      ),
+                      Text(
+                        latest.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+                TextButton(
+                  onPressed: () {
+                    s.markRead(latest);
+                    final navCtx = widget.navKey.currentContext;
+                    if (navCtx != null) {
+                      final call = s.activeCallById(latest.reportId);
+                      if (call != null) {
+                        openActiveCallDialog(navCtx, call.id);
+                        return;
+                      }
+                      final chat = s.db.chats.where((t) => t.id == latest.reportId || t.reportId == latest.reportId).firstOrNull;
+                      if (chat != null) {
+                        Navigator.push(navCtx, MaterialPageRoute(builder: (_) => RelayChatScreen(threadId: chat.id)));
+                        return;
+                      }
+                      final r = s.db.reports.where((r) => r.id == latest.reportId);
+                      if (r.isNotEmpty) showReport(navCtx, r.first);
+                    }
+                  },
+                  child: const Text('View'),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close, size: 16),
+                  tooltip: 'Dismiss',
+                  onPressed: () => setState(() => _dismissedNotifId = latest.id),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
     }
 
     if (banner == null) return widget.child;

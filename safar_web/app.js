@@ -386,20 +386,8 @@
       $('confirm-plate').textContent = STATE.currentVehicle.maskedReg;
       $('confirm-issue').textContent = issue;
 
-      // WhatsApp Emergency Alert Message Generation
-      const waBtn = $('btn-whatsapp-share');
-      if (waBtn) {
-        const waText = `🚨 *SAFAR Emergency Vehicle Alert*\n` +
-          `Vehicle: ${STATE.currentVehicle.maskedReg} (${STATE.currentVehicle.make})\n` +
-          `Issue: *${issue}*\n` +
-          `Note: ${desc}\n` +
-          `Ref ID: ${refId}\n\n` +
-          `Delivered anonymously via SAFAR Portal (https://safar-app-p17n.onrender.com)`;
-        waBtn.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(waText)}`;
-      }
-
       openModal('success-modal');
-      showToast(`Alert dispatched to owner! Ref: ${refId}`);
+      showToast(`Alert dispatched to owner's phone! Ref: ${refId}`);
 
       // Refresh chat if logged in
       if (STATE.user && STATE.currentVehicle) {
@@ -556,13 +544,6 @@
       $('call-status-label').textContent = 'Ringing Owner...';
       $('call-callee-label').textContent = res.call.calleeLabel || `Owner • ${STATE.currentVehicle.maskedReg}`;
       $('call-timer').textContent = '00:00';
-
-      // WhatsApp call ping link
-      const waCallPing = $('btn-whatsapp-call-ping');
-      if (waCallPing) {
-        const pingMsg = `📞 *Urgent SAFAR Audio Call*\nA citizen is requesting an urgent anonymous call regarding your vehicle (${STATE.currentVehicle.maskedReg}). Please check your SAFAR app now.`;
-        waCallPing.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(pingMsg)}`;
-      }
 
       openModal('call-modal');
 

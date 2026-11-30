@@ -759,29 +759,26 @@ a {
   margin-top: 0.2rem;
 }
 
-/* WhatsApp Relay Ready Pill */
-.whatsapp-bridge-toggle {
-  cursor: pointer;
-}
-.whatsapp-bridge-toggle input {
-  display: none;
-}
-.wa-bridge-pill {
+/* Real-Time Mobile Notification Indicator Pill */
+.mobile-notif-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.35rem 0.75rem;
-  background: rgba(37, 211, 102, 0.12);
-  border: 1px solid rgba(37, 211, 102, 0.35);
+  gap: 0.5rem;
+  padding: 0.35rem 0.85rem;
+  background: rgba(14, 165, 233, 0.12);
+  border: 1px solid rgba(14, 165, 233, 0.35);
   border-radius: var(--radius-full);
-  color: var(--whatsapp-green);
+  color: var(--primary-cyan);
   font-size: 0.78rem;
   font-weight: 700;
-  transition: var(--transition);
 }
-.whatsapp-bridge-toggle input:checked + .wa-bridge-pill {
-  background: rgba(37, 211, 102, 0.22);
-  box-shadow: 0 0 10px rgba(37, 211, 102, 0.2);
+.live-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  box-shadow: 0 0 8px var(--accent-green);
+  animation: pulseDot 2s infinite;
 }
 
 .quick-alerts-grid {
@@ -1289,18 +1286,31 @@ a {
   font-family: var(--font-sans);
 }
 
-.whatsapp-action-box {
-  background: rgba(37, 211, 102, 0.08);
-  border: 1px solid rgba(37, 211, 102, 0.25);
+.mobile-notif-delivery-box {
+  background: rgba(14, 165, 233, 0.08);
+  border: 1px solid rgba(14, 165, 233, 0.28);
   border-radius: var(--radius-md);
   padding: 1rem;
-  margin-top: 0.75rem;
+  margin-top: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  text-align: left;
 }
-.wa-action-hint {
+.notif-box-icon {
+  font-size: 2rem;
+  flex-shrink: 0;
+}
+.notif-box-content strong {
+  font-size: 0.92rem;
+  color: var(--primary-cyan);
   display: block;
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  margin-top: 0.45rem;
+  margin-bottom: 0.2rem;
+}
+.notif-box-content p {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
 }
 
 /* Call Modal */
