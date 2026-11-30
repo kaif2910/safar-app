@@ -84,11 +84,17 @@ def create_app(store: DatabaseStore | None = None) -> Flask:
     @app.post("/api/v1/auth/login")
     def login() -> Any:
         body = request.get_json(silent=True) or {}
-        email = str(body.get("email", "")).strip().lower()
+        raw = str(body.get("email") or body.get("username") or "").strip()
+        email = raw.lower()
         password = str(body.get("password", ""))
         with lock:
             data = db_store.read_db()
             user = next((u for u in data["users"] if u["email"].lower() == email), None)
+            if not user:
+                norm_plate = normalize_reg(raw)
+                veh = next((v for v in data["vehicles"] if v["reg"] == norm_plate), None)
+                if veh:
+                    user = next((u for u in data["users"] if u["id"] == veh["ownerId"]), None)
             if not user:
                 return jsonify({"error": "Account not found"}), 404
             if not user.get("active", True):

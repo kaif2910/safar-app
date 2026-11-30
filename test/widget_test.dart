@@ -21,7 +21,7 @@ void main() {
 
     expect(find.text('Sign In'), findsWidgets);
     expect(find.text('Create Account'), findsOneWidget);
-    expect(find.text('Email address'), findsOneWidget);
+    expect(find.text('Vehicle number (or Admin email)'), findsOneWidget);
     expect(find.text('Password'), findsOneWidget);
     expect(find.text('Quick Demo Switcher'), findsNothing);
     expect(find.text('Server IP'), findsNothing);

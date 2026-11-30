@@ -412,9 +412,10 @@ class SafarService extends ChangeNotifier {
     _save();
   }
 
-  void loginWithCredentials(String email, String password) {
-    final q = email.trim().toLowerCase();
-    if (q.isEmpty || password.isEmpty) throw 'Enter your email and password.';
+  void loginWithCredentials(String identifier, String password) {
+    final raw = identifier.trim();
+    final q = raw.toLowerCase();
+    if (q.isEmpty || password.isEmpty) throw 'Enter your vehicle number (or email) and password.';
     User? found;
     for (final u in db.users) {
       if (u.email.toLowerCase() == q) {
@@ -422,9 +423,18 @@ class SafarService extends ChangeNotifier {
         break;
       }
     }
-    if (found == null) throw 'No account found for "$email".';
+    if (found == null) {
+      final normPlate = normalizeReg(raw);
+      for (final v in db.vehicles) {
+        if (v.reg == normPlate) {
+          found = user(v.ownerId);
+          break;
+        }
+      }
+    }
+    if (found == null) throw 'No account found for "$identifier".';
     if (!found.active) throw 'This account is suspended.';
-    if (found.password != password) throw 'Incorrect password (demo accounts use demo123).';
+    if (found.password != password) throw 'Incorrect password.';
     me = found;
     _log('login_credentials', found.id);
     _save();

@@ -205,6 +205,20 @@ void main() {
     final persisted = s.db.chats.firstWhere((t) => t.id == thread.id);
     expect(persisted.messages.last.text, 'Message while slow DB write is in-flight');
   });
+
+  test('non-admin owners can log in by vehicle number and admin logs in by email', () async {
+    final s = SafarService(MemoryRepository());
+    await s.init();
+
+    s.loginWithCredentials('MH01AB1234', 'demo123');
+    expect(s.me?.id, 'u_o1');
+
+    s.loginWithCredentials('mh 03 ef 1234', 'demo123');
+    expect(s.me?.id, 'u_o2');
+
+    s.loginWithCredentials('kaif282907@gmail.com', 'kaif2805');
+    expect(s.me?.role, Role.admin);
+  });
 }
 
 class _DelayedRepo implements Repository {

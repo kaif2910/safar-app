@@ -271,12 +271,9 @@ class SafarLogoMark extends StatelessWidget {
           ),
         ],
       ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Icon(Icons.shield_outlined, size: size * 0.62, color: Colors.white.withValues(alpha: 0.92)),
-          Icon(Icons.directions_car_filled, size: size * 0.30, color: Colors.white),
-        ],
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(size * 0.26),
+        child: Image.asset('saffar.jpeg', fit: BoxFit.cover, width: size, height: size),
       ),
     );
   }

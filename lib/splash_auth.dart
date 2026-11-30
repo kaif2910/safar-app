@@ -351,9 +351,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         ],
                         TextField(
                           controller: _idCtrl,
-                          decoration: const InputDecoration(
-                            labelText: 'Email address',
-                            prefixIcon: Icon(Icons.mail_outline),
+                          textCapitalization: _registerMode ? TextCapitalization.none : TextCapitalization.characters,
+                          decoration: InputDecoration(
+                            labelText: _registerMode ? 'Email address' : 'Vehicle number (or Admin email)',
+                            prefixIcon: Icon(_registerMode ? Icons.mail_outline : Icons.directions_car_outlined),
                           ),
                         ),
                         const SizedBox(height: 10),
