@@ -273,7 +273,7 @@ class SafarLogoMark extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(size * 0.26),
-        child: Image.asset('saffar.jpeg', fit: BoxFit.cover, width: size, height: size),
+        child: Image.asset('safar_logo.png', fit: BoxFit.cover, width: size, height: size),
       ),
     );
   }
