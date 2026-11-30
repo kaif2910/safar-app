@@ -275,12 +275,9 @@ class _ShellState extends State<Shell> {
                 child: GlassPill(s.me!.name, icon: Icons.person_outline),
               ),
             IconButton(
-              tooltip: 'Server IP (${s.serverSyncUrl})',
-              icon: Icon(
-                Icons.wifi_tethering,
-                color: s.isBackendReachable ? SafarColors.ok : SafarColors.inkMuted,
-              ),
-              onPressed: () => showServerConfigDialog(c),
+              tooltip: s.isDarkMode ? 'Light mode' : 'Dark mode',
+              icon: Icon(s.isDarkMode ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
+              onPressed: s.toggleTheme,
             ),
             if (wide) ...[
               IconButton(
@@ -333,9 +330,17 @@ class _ShellState extends State<Shell> {
             ? Row(
                 children: [
                   Container(
-                    decoration: const BoxDecoration(
-                      color: Color(0x88FFFFFF),
-                      border: Border(right: BorderSide(color: SafarColors.border)),
+                    decoration: BoxDecoration(
+                      color: Theme.of(c).brightness == Brightness.dark
+                          ? const Color(0x880F172A)
+                          : const Color(0x88FFFFFF),
+                      border: Border(
+                        right: BorderSide(
+                          color: Theme.of(c).brightness == Brightness.dark
+                              ? SafarColors.darkBorder
+                              : SafarColors.border,
+                        ),
+                      ),
                     ),
                     child: NavigationRail(
                       backgroundColor: Colors.transparent,
@@ -354,7 +359,9 @@ class _ShellState extends State<Shell> {
         bottomNavigationBar: wide
             ? null
             : NavigationBar(
-                backgroundColor: Colors.white.withValues(alpha: 0.88),
+                backgroundColor: Theme.of(c).brightness == Brightness.dark
+                    ? const Color(0xE00F172A)
+                    : Colors.white.withValues(alpha: 0.88),
                 selectedIndex: i,
                 onDestinationSelected: (v) => setState(() => i = v),
                 destinations: [for (final t in tabs) NavigationDestination(icon: navIcon(t.$1, t.$2), label: t.$1)],

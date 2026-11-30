@@ -18,7 +18,7 @@ Db seedDb() {
     User('u_o3', 'Priya Menon', 'priya@demo.invalid', Role.owner),
     User('u_d1', 'Kiran Patil', 'kiran@demo.invalid', Role.driver),
     User('u_d2', 'Meera Joshi', 'meera@demo.invalid', Role.driver),
-    User('u_adm', 'Admin Desk', 'admin@demo.invalid', Role.admin),
+    User('u_adm', 'Admin Desk', 'kaif282907@gmail.com', Role.admin, true, 'kaif2805'),
   ];
   d.vehicles = [
     Vehicle(
@@ -158,8 +158,14 @@ class SafarService extends ChangeNotifier {
   void Function()? _unsubSync;
   bool _syncing = false;
   int _pendingSaves = 0;
+  bool isDarkMode = false;
   String _lastJson = '';
   Future<void> _writeChain = Future.value();
+
+  void toggleTheme() {
+    isDarkMode = !isDarkMode;
+    notifyListeners();
+  }
 
   String get serverSyncUrl {
     final r = repo;

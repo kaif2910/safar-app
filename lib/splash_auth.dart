@@ -231,14 +231,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           ],
                         ),
                       ),
-                      ActionChip(
-                        avatar: Icon(
-                          Icons.wifi_tethering,
-                          size: 16,
-                          color: s.isBackendReachable ? SafarColors.ok : SafarColors.inkMuted,
-                        ),
-                        label: const Text('Server IP', style: TextStyle(fontSize: 12)),
-                        onPressed: () => showServerConfigDialog(context),
+                      IconButton.filledTonal(
+                        tooltip: s.isDarkMode ? 'Switch to Light mode' : 'Switch to Dark mode',
+                        onPressed: s.toggleTheme,
+                        icon: Icon(s.isDarkMode ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
                       ),
                     ],
                   ),
@@ -482,38 +478,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  GlassCard(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          alignment: WrapAlignment.spaceBetween,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text('Quick Demo Switcher', style: Theme.of(context).textTheme.titleSmall),
-                            const Text('Password: demo123', style: TextStyle(fontSize: 12, color: SafarColors.inkMuted)),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            for (final u in s.db.users.where((x) => x.active))
-                              ActionChip(
-                                avatar: Icon(_roleIcon(u.role), size: 16, color: SafarColors.primary),
-                                label: Text('${u.name} (${_roleLabel(u.role)})'),
-                                onPressed: () => run(context, () => s.login(u.id)),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -522,18 +486,4 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
-
-  String _roleLabel(Role r) => switch (r) {
-        Role.reporter => 'member',
-        Role.owner => 'owner',
-        Role.driver => 'driver',
-        Role.admin => 'admin',
-      };
-
-  IconData _roleIcon(Role r) => switch (r) {
-        Role.reporter => Icons.person_outline,
-        Role.owner => Icons.directions_car_outlined,
-        Role.driver => Icons.badge_outlined,
-        Role.admin => Icons.admin_panel_settings_outlined,
-      };
 }

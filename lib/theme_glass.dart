@@ -6,7 +6,10 @@ import 'package:flutter/material.dart';
 class SafarColors {
   static const canvasTop = Color(0xFFF3F6FB);
   static const canvasBottom = Color(0xFFE7EDF6);
+  static const darkCanvasTop = Color(0xFF090E1A);
+  static const darkCanvasBottom = Color(0xFF111827);
   static const primary = Color(0xFF1D4ED8); // clean cobalt blue
+  static const primaryDark = Color(0xFF60A5FA);
   static const accent = Color(0xFF0F766E); // calm teal
   static const warn = Color(0xFFD97706);
   static const danger = Color(0xFFDC2626);
@@ -14,53 +17,59 @@ class SafarColors {
   static const ink = Color(0xFF0F172A);
   static const inkMuted = Color(0xFF475569);
   static const border = Color(0xFFD7E0EC);
+  static const darkInk = Color(0xFFF1F5F9);
+  static const darkInkMuted = Color(0xFF94A3B8);
+  static const darkBorder = Color(0xFF283548);
 }
 
-ThemeData buildSafarTheme() {
+ThemeData buildSafarTheme({bool dark = false}) {
+  final ink = dark ? SafarColors.darkInk : SafarColors.ink;
+  final border = dark ? SafarColors.darkBorder : SafarColors.border;
+  final primary = dark ? SafarColors.primaryDark : SafarColors.primary;
   final base = ThemeData(
     useMaterial3: true,
-    brightness: Brightness.light,
+    brightness: dark ? Brightness.dark : Brightness.light,
     colorScheme: ColorScheme.fromSeed(
       seedColor: SafarColors.primary,
-      brightness: Brightness.light,
-      surface: Colors.white,
+      brightness: dark ? Brightness.dark : Brightness.light,
+      surface: dark ? const Color(0xFF161F30) : Colors.white,
     ),
     scaffoldBackgroundColor: Colors.transparent,
   );
   return base.copyWith(
-    textTheme: base.textTheme.apply(bodyColor: SafarColors.ink, displayColor: SafarColors.ink),
-    appBarTheme: const AppBarTheme(
+    textTheme: base.textTheme.apply(bodyColor: ink, displayColor: ink),
+    appBarTheme: AppBarTheme(
       backgroundColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
-      foregroundColor: SafarColors.ink,
+      foregroundColor: ink,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: Colors.white.withValues(alpha: 0.72),
+      fillColor: dark ? const Color(0xFF1E293B).withValues(alpha: 0.72) : Colors.white.withValues(alpha: 0.72),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: SafarColors.border),
+        borderSide: BorderSide(color: border),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: SafarColors.border),
+        borderSide: BorderSide(color: border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: SafarColors.primary, width: 1.5),
+        borderSide: BorderSide(color: primary, width: 1.5),
       ),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: Colors.white.withValues(alpha: 0.96),
+      backgroundColor: dark ? const Color(0xFF172033).withValues(alpha: 0.96) : Colors.white.withValues(alpha: 0.96),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: SafarColors.border),
+        side: BorderSide(color: border),
       ),
     ),
-    bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: Color(0xFFF8FAFC),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: dark ? const Color(0xFF111827) : const Color(0xFFF8FAFC),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
     ),
   );
 }
@@ -71,12 +80,15 @@ class GlassBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [SafarColors.canvasTop, Color(0xFFEEF3FA), SafarColors.canvasBottom],
+          colors: isDark
+              ? const [SafarColors.darkCanvasTop, Color(0xFF0E1628), SafarColors.darkCanvasBottom]
+              : const [SafarColors.canvasTop, Color(0xFFEEF3FA), SafarColors.canvasBottom],
         ),
       ),
       child: Stack(
@@ -147,10 +159,17 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final borderRadius = BorderRadius.circular(radius);
-    final fillTop = tint != null ? tint!.withValues(alpha: 0.10) : Colors.white.withValues(alpha: 0.80);
-    final fillBot = tint != null ? tint!.withValues(alpha: 0.04) : Colors.white.withValues(alpha: 0.62);
-    final borderColor = tint != null ? tint!.withValues(alpha: 0.28) : Colors.white.withValues(alpha: 0.9);
+    final fillTop = tint != null
+        ? tint!.withValues(alpha: isDark ? 0.18 : 0.10)
+        : (isDark ? const Color(0xFF1E293B).withValues(alpha: 0.72) : Colors.white.withValues(alpha: 0.80));
+    final fillBot = tint != null
+        ? tint!.withValues(alpha: isDark ? 0.08 : 0.04)
+        : (isDark ? const Color(0xFF0F172A).withValues(alpha: 0.56) : Colors.white.withValues(alpha: 0.62));
+    final borderColor = tint != null
+        ? tint!.withValues(alpha: isDark ? 0.36 : 0.28)
+        : (isDark ? Colors.white.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.9));
 
     final box = ClipRRect(
       borderRadius: borderRadius,

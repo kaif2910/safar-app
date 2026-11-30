@@ -21,8 +21,15 @@ void main() {
 
     expect(find.text('Sign In'), findsWidgets);
     expect(find.text('Create Account'), findsOneWidget);
-    expect(find.text('Quick Demo Switcher'), findsOneWidget);
-    expect(find.text('Maya Nair (member)'), findsOneWidget);
+    expect(find.text('Email address'), findsOneWidget);
+    expect(find.text('Password'), findsOneWidget);
+    expect(find.text('Quick Demo Switcher'), findsNothing);
+    expect(find.text('Server IP'), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.dark_mode_outlined));
+    await tester.pumpAndSettle();
+    expect(svc.isDarkMode, isTrue);
+    expect(find.byIcon(Icons.light_mode_outlined), findsOneWidget);
   });
 
   testWidgets('Registration works on narrow mobile viewport (360x780) without overflow', (WidgetTester tester) async {

@@ -39,7 +39,7 @@ def seed_dict() -> dict[str, Any]:
             {"id": "u_o3", "name": "Priya Menon", "email": "priya@demo.invalid", "role": "owner", "active": True, "password": "demo123", "verification": "verified", "docs": []},
             {"id": "u_d1", "name": "Kiran Patil", "email": "kiran@demo.invalid", "role": "driver", "active": True, "password": "demo123", "verification": "verified", "docs": []},
             {"id": "u_d2", "name": "Meera Joshi", "email": "meera@demo.invalid", "role": "driver", "active": True, "password": "demo123", "verification": "verified", "docs": []},
-            {"id": "u_adm", "name": "Admin Desk", "email": "admin@demo.invalid", "role": "admin", "active": True, "password": "demo123", "verification": "verified", "docs": []},
+            {"id": "u_adm", "name": "Admin Desk", "email": "kaif282907@gmail.com", "role": "admin", "active": True, "password": "kaif2805", "verification": "verified", "docs": []},
         ],
         "vehicles": [
             {

@@ -36,7 +36,9 @@ class _SafarAppState extends State<SafarApp> {
       title: 'SAFAR',
       navigatorKey: _navKey,
       debugShowCheckedModeBanner: false,
-      theme: buildSafarTheme(),
+      theme: buildSafarTheme(dark: false),
+      darkTheme: buildSafarTheme(dark: true),
+      themeMode: s.isDarkMode ? ThemeMode.dark : ThemeMode.light,
       builder: (context, child) {
         if (child == null) return const SizedBox.shrink();
         return GlobalCallOverlay(navKey: _navKey, child: child);
