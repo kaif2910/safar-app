@@ -77,11 +77,20 @@ body.light-mode {
   -webkit-tap-highlight-color: transparent;
 }
 
+html {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   font-family: var(--font-sans);
   background-color: var(--bg-primary);
   color: var(--text-primary);
   min-height: 100vh;
+  width: 100%;
+  max-width: 100vw;
   display: flex;
   flex-direction: column;
   line-height: 1.5;
@@ -1476,42 +1485,576 @@ a {
 }
 
 /* ==========================================================================
-   Responsive Breakpoints for All Devices
+   Responsive Breakpoints for All Devices (Mobile First Adaptations)
    ========================================================================== */
+
+/* Tablets and Below (<= 768px) */
+@media (max-width: 768px) {
+  .header-container {
+    padding: 0.75rem 1rem;
+  }
+  .main-content {
+    padding: 2rem 1rem;
+  }
+  .features-grid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+}
+
+/* Mobile Phones (<= 640px) */
 @media (max-width: 640px) {
+  /* Global Layout Constraints */
+  html, body {
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
+  /* Compact Header */
+  .app-header {
+    width: 100%;
+    overflow-x: hidden;
+  }
+  .header-container {
+    padding: 0.55rem 0.75rem;
+    gap: 0.5rem;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .brand {
+    gap: 0.5rem;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .brand-logo-wrap {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+  .brand-logo {
+    border-radius: 6px;
+  }
+  .brand-title {
+    font-size: 1.05rem;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
+  .brand-tagline {
+    display: none !important;
+  }
+  .badge-mini {
+    font-size: 0.58rem;
+    padding: 0.1rem 0.35rem;
+  }
+
+  .header-actions {
+    gap: 0.35rem;
+    flex-shrink: 0;
+  }
+  .system-status-pill {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.7rem;
+    gap: 0.3rem;
+  }
+  .system-status-pill .status-label {
+    display: none;
+  }
+  .icon-btn {
+    padding: 0.35rem 0.5rem;
+    font-size: 0.85rem;
+    border-radius: var(--radius-sm);
+  }
+  .btn-glass-cyan {
+    padding: 0.35rem 0.6rem;
+    font-size: 0.78rem;
+    gap: 0.3rem;
+  }
+  .user-profile-badge {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    max-width: 125px;
+  }
+  .user-profile-badge .user-name {
+    max-width: 55px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Main Container */
+  .main-content {
+    padding: 1.25rem 0.75rem 2.5rem;
+    width: 100%;
+    max-width: 100vw;
+    box-sizing: border-box;
+    overflow-x: hidden;
+  }
+
+  /* Hero Section */
+  .hero-section {
+    margin-bottom: 1.5rem;
+  }
+  .hero-badge {
+    font-size: 0.72rem;
+    padding: 0.35rem 0.75rem;
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.35;
+    margin-bottom: 1rem;
+  }
   .hero-heading {
-    font-size: 1.85rem;
+    font-size: clamp(1.55rem, 6.5vw, 2.1rem);
+    line-height: 1.22;
+    margin-bottom: 0.6rem;
+  }
+  .hero-subtitle {
+    font-size: 0.88rem;
+    line-height: 1.45;
+    margin: 0 auto 1.35rem;
+    padding: 0 0.25rem;
+  }
+
+  /* HSRP Search Plate Card */
+  .plate-search-card {
+    padding: 1.15rem 0.75rem;
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: var(--radius-lg);
   }
   .plate-form {
     flex-direction: column;
+    gap: 0.65rem;
+    width: 100%;
+  }
+  .hsrp-input-frame {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .hsrp-ind-strip {
+    padding: 0.4rem 0.55rem;
+  }
+  .hsrp-chakra {
+    font-size: 0.8rem;
+  }
+  .hsrp-ind-label {
+    font-size: 0.58rem;
+  }
+  .hsrp-input {
+    font-size: clamp(1.05rem, 5vw, 1.25rem);
+    letter-spacing: clamp(0.04em, 1.8vw, 0.1em);
+    padding: 0.55rem 0.65rem;
+    min-width: 0;
+    width: 100%;
   }
   .search-btn {
-    padding: 0.75rem;
+    width: 100%;
+    padding: 0.8rem 1rem;
+    font-size: 0.92rem;
+    min-height: 46px;
+    justify-content: center;
   }
+  .search-tip {
+    font-size: 0.72rem;
+    margin-top: 0.75rem;
+  }
+
+  /* Vehicle Result Card & Embossed HSRP Plate */
   .hsrp-vehicle-card {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+    padding: 1.15rem 0.85rem;
+    gap: 1rem;
+    box-sizing: border-box;
+  }
+  .hsrp-real-plate {
+    width: 100%;
+    max-width: 100%;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+  .hsrp-blue-band {
+    padding: 0.45rem 0.55rem;
+    flex-shrink: 0;
+  }
+  .hsrp-holo-stamp {
+    font-size: 0.8rem;
+  }
+  .hsrp-band-text {
+    font-size: 0.55rem;
+  }
+  .hsrp-number-wrap {
+    flex: 1;
+    padding: 0.4rem 0.5rem;
+    text-align: center;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .hsrp-number-text {
+    font-size: clamp(1.15rem, 6vw, 1.55rem);
+    letter-spacing: clamp(0.04em, 2vw, 0.12em);
+    display: block;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
   }
   .vehicle-details-meta {
-    text-align: left;
+    text-align: center;
     width: 100%;
   }
   .vehicle-title-row {
-    justify-content: flex-start;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .vehicle-type-icon {
+    font-size: 1.65rem;
+  }
+  .vehicle-make-title {
+    font-size: 1.1rem;
+  }
+  .vehicle-color-subtitle {
+    font-size: 0.8rem;
+  }
+  .verified-badge-pill {
+    font-size: 0.72rem;
+    padding: 0.2rem 0.55rem;
+    margin-top: 0.35rem;
+  }
+
+  /* Not Found Card */
+  .not-found-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 1.15rem 0.85rem;
+  }
+  .warning-wrap {
+    font-size: 2rem;
+  }
+  .result-title {
+    font-size: 1.05rem;
+  }
+  .result-desc {
+    font-size: 0.85rem;
+  }
+  .alert-tip {
+    font-size: 0.75rem;
+    text-align: left;
+  }
+
+  /* Quick Alerts Grid */
+  .quick-alerts-container {
+    margin: 1.65rem 0;
+  }
+  .section-title-wrap {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-size: 1.15rem;
+  }
+  .section-subtitle {
+    font-size: 0.78rem;
+  }
+  .mobile-notif-pill {
+    font-size: 0.72rem;
+    padding: 0.25rem 0.65rem;
   }
   .quick-alerts-grid {
     grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+  .quick-alert-card {
+    padding: 0.85rem 0.95rem;
+    gap: 0.75rem;
+  }
+  .alert-icon {
+    font-size: 1.55rem;
+  }
+  .alert-name {
+    font-size: 0.9rem;
+  }
+  .alert-hint {
+    font-size: 0.72rem;
+  }
+
+  /* Locked Guest Banner */
+  .locked-card {
+    padding: 1.25rem 0.85rem;
+    border-radius: var(--radius-md);
+  }
+  .locked-badge {
+    font-size: 0.65rem;
+  }
+  .locked-title {
+    font-size: 1.05rem;
+  }
+  .locked-desc {
+    font-size: 0.82rem;
+    margin-bottom: 1.15rem;
   }
   .locked-buttons {
     flex-direction: column;
     width: 100%;
+    gap: 0.65rem;
   }
   .locked-buttons .btn {
     width: 100%;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.82rem;
+    white-space: normal;
+    text-align: center;
+    box-sizing: border-box;
   }
+
+  /* Unlocked User Panel */
+  .logged-as-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.75rem;
+  }
+  .card-subtitle {
+    font-size: 0.98rem;
+  }
+  .custom-textarea {
+    font-size: 0.88rem;
+    padding: 0.75rem;
+  }
+  .msg-form-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+  .char-counter {
+    text-align: right;
+  }
+  .msg-actions-row button {
+    width: 100%;
+  }
+
+  /* Call Card */
+  .call-action-card .call-card-content {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+    gap: 0.75rem;
+  }
+  .call-desc {
+    text-align: center;
+    font-size: 0.78rem;
+  }
+  .call-buttons-group {
+    width: 100%;
+  }
+  .call-buttons-group .btn {
+    width: 100%;
+  }
+
+  /* Chat Messages Box */
+  .chat-bubble {
+    max-width: 90%;
+    font-size: 0.82rem;
+    padding: 0.55rem 0.8rem;
+  }
+
+  /* Features Grid */
+  .features-section {
+    margin-top: 2.5rem;
+  }
+  .features-heading {
+    font-size: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .features-grid {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+  .feature-card {
+    padding: 1.15rem;
+  }
+
+  /* Modals on Mobile */
+  .modal-overlay {
+    padding: 0.65rem;
+    align-items: flex-end;
+  }
+  .modal-card {
+    padding: 1.35rem 1rem;
+    width: 100%;
+    max-width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: var(--radius-lg);
+    box-sizing: border-box;
+  }
+  .modal-close-btn {
+    top: 0.75rem;
+    right: 0.85rem;
+    font-size: 1.5rem;
+  }
+  .modal-title {
+    font-size: 1.15rem;
+  }
+  .modal-subtitle {
+    font-size: 0.78rem;
+    margin-bottom: 1.15rem;
+  }
+  .auth-tabs {
+    margin-bottom: 1.15rem;
+  }
+  .auth-tab {
+    padding: 0.65rem;
+    font-size: 0.88rem;
+  }
+  .form-group {
+    margin-bottom: 0.95rem;
+  }
+  .form-group label {
+    font-size: 0.78rem;
+  }
+  .form-control {
+    font-size: 0.88rem;
+    padding: 0.6rem 0.75rem;
+  }
+  .field-hint {
+    font-size: 0.68rem;
+  }
+
+  /* Success Modal */
+  .success-icon-wrap {
+    font-size: 2.35rem;
+    margin-bottom: 0.5rem;
+  }
+  .confirmation-details {
+    padding: 0.75rem;
+    margin: 1rem 0;
+  }
+  .confirm-row {
+    font-size: 0.78rem;
+    padding: 0.25rem 0;
+  }
+  .confirm-val {
+    max-width: 55%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: right;
+  }
+  .mobile-notif-delivery-box {
+    padding: 0.75rem;
+    gap: 0.65rem;
+    margin-top: 0.75rem;
+  }
+  .notif-box-icon {
+    font-size: 1.45rem;
+  }
+  .notif-box-content strong {
+    font-size: 0.82rem;
+  }
+  .notif-box-content p {
+    font-size: 0.72rem;
+  }
+
+  /* Call Modal */
+  .call-modal-card {
+    max-width: 100%;
+  }
+  .call-pulse-avatar {
+    width: 64px;
+    height: 64px;
+    font-size: 1.75rem;
+    margin-bottom: 0.85rem;
+  }
+  .call-status-title {
+    font-size: 1.15rem;
+  }
+  .call-callee-info {
+    font-size: 0.82rem;
+  }
+  .call-timer {
+    font-size: 1.45rem;
+    margin: 0.85rem 0;
+  }
+  .call-safe-note {
+    font-size: 0.68rem;
+  }
+  .btn-danger-circle {
+    width: 48px;
+    height: 48px;
+    font-size: 1.1rem;
+  }
+
+  /* Toasts */
   .toast-container {
-    left: 1rem;
-    right: 1rem;
-    bottom: 1rem;
+    left: 0.65rem;
+    right: 0.65rem;
+    bottom: 0.65rem;
+    max-width: calc(100vw - 1.3rem);
+  }
+  .toast {
+    max-width: 100%;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 0.82rem;
+    box-sizing: border-box;
+  }
+
+  /* Footer */
+  .app-footer {
+    padding: 1.25rem 0.75rem;
+  }
+  .footer-container {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.65rem;
+    font-size: 0.75rem;
+  }
+  .footer-links {
+    justify-content: center;
   }
 }
+
+/* Extra Compact Phones (<= 380px) */
+@media (max-width: 380px) {
+  .brand-title {
+    font-size: 0.95rem;
+  }
+  .badge-mini {
+    display: none;
+  }
+  .system-status-pill {
+    display: none;
+  }
+  .hsrp-input {
+    font-size: 0.95rem;
+    padding: 0.5rem 0.4rem;
+    letter-spacing: 0.04em;
+  }
+  .hsrp-ind-strip {
+    padding: 0.35rem 0.45rem;
+  }
+  .hsrp-ind-label {
+    font-size: 0.52rem;
+  }
+  .search-btn {
+    font-size: 0.85rem;
+  }
+  .hsrp-number-text {
+    font-size: 1.1rem;
+    letter-spacing: 0.04em;
+  }
+  .hero-heading {
+    font-size: 1.45rem;
+  }
+  .hero-subtitle {
+    font-size: 0.82rem;
+  }
+  .modal-card {
+    padding: 1.15rem 0.75rem;
+  }
+}
+
