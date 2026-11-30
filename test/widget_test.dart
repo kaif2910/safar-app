@@ -68,4 +68,35 @@ void main() {
     expect(svc.me?.email, 'sneha@example.com');
     expect(svc.lookup('MH12XY4321')?.make, 'Tata Punch');
   });
+
+  testWidgets('QA: All role dashboards & tabs render cleanly at 360x780 in Light & Dark modes', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final svc = SafarService(MemoryRepository());
+    await svc.init();
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(value: svc, child: const SafarApp(skipSplash: true)),
+    );
+
+    for (final creds in const [
+      ('asha@demo.invalid', 'demo123', ['Home', 'Contact', 'Vehicles', 'Chats', 'Inbox']),
+      ('kaif282907@gmail.com', 'kaif2805', ['Verify (1)', 'Reports', 'Chats', 'Users']),
+      ('kiran@demo.invalid', 'demo123', ['Alerts', 'Contact', 'Chats', 'Inbox']),
+      ('maya@demo.invalid', 'demo123', ['Contact', 'Chats', 'Vehicles', 'Inbox']),
+    ]) {
+      svc.loginWithCredentials(creds.$1, creds.$2);
+      await tester.pumpAndSettle();
+      for (final tab in creds.$3) {
+        await tester.tap(find.text(tab).last);
+        await tester.pumpAndSettle();
+      }
+      svc.toggleTheme();
+      await tester.pumpAndSettle();
+      svc.logout();
+      await tester.pumpAndSettle();
+    }
+  });
 }

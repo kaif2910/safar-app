@@ -1138,9 +1138,15 @@ class _VerificationRequestCard extends StatelessWidget {
                     margin: const EdgeInsets.only(bottom: 6),
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.6),
+                      color: Theme.of(c).brightness == Brightness.dark
+                          ? Colors.white.withValues(alpha: 0.06)
+                          : Colors.white.withValues(alpha: 0.6),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: SafarColors.border),
+                      border: Border.all(
+                        color: Theme.of(c).brightness == Brightness.dark
+                            ? SafarColors.darkBorder
+                            : SafarColors.border,
+                      ),
                     ),
                     child: Row(
                       children: [

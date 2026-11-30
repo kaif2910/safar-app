@@ -216,25 +216,29 @@ class GlassPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final effective = isDark && color == SafarColors.inkMuted
+        ? SafarColors.darkInkMuted
+        : (isDark && color == SafarColors.primary ? SafarColors.primaryDark : color);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
+        color: effective.withValues(alpha: isDark ? 0.16 : 0.10),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withValues(alpha: 0.25)),
+        border: Border.all(color: effective.withValues(alpha: isDark ? 0.35 : 0.25)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 13, color: color),
+            Icon(icon, size: 13, color: effective),
             const SizedBox(width: 5),
           ],
           Flexible(
             child: Text(
               text,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: effective),
             ),
           ),
         ],
