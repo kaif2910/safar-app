@@ -1,6 +1,6 @@
 /**
- * SAFAR Web — Core Application Logic
- * Pure Vanilla JavaScript (No framework required)
+ * SAFAR Web — Ultra-Realistic Portal Logic
+ * Pure Vanilla JavaScript (Zero NPM bloat)
  */
 
 (function () {
@@ -19,12 +19,12 @@
     callTimerInterval: null,
   };
 
-  // Persist guest ID
+  // Persist guest ID in localStorage
   if (!localStorage.getItem('safar_guest_id')) {
     localStorage.setItem('safar_guest_id', STATE.guestId);
   }
 
-  // --- DOM Elements ---
+  // --- DOM Helpers ---
   const $ = (id) => document.getElementById(id);
   const $$ = (sel) => document.querySelectorAll(sel);
 
@@ -55,10 +55,31 @@
 
     setTimeout(() => {
       toast.style.opacity = '0';
-      toast.style.transform = 'translateY(10px)';
-      toast.style.transition = 'all 0.3s ease';
-      setTimeout(() => toast.remove(), 300);
+      toast.style.transform = 'translateY(12px)';
+      toast.style.transition = 'all 0.28s ease';
+      setTimeout(() => toast.remove(), 280);
     }, 4000);
+  }
+
+  function getVehicleIcon(make) {
+    const m = (make || '').toLowerCase();
+    if (m.includes('activa') || m.includes('scooter') || m.includes('bike') || m.includes('pulsar') || m.includes('bullet') || m.includes('jupiter')) {
+      return '🛵';
+    }
+    if (m.includes('truck') || m.includes('commercial') || m.includes('tempo') || m.includes('bolero') || m.includes('eeco')) {
+      return '🚚';
+    }
+    if (m.includes('ev') || m.includes('nexon') || m.includes('creta') || m.includes('xuv') || m.includes('city') || m.includes('wagon')) {
+      return '🚘';
+    }
+    return '🚗';
+  }
+
+  function formatMakeName(rawMake) {
+    if (!rawMake) return 'Registered Vehicle';
+    let s = rawMake.trim();
+    if (/wagner\s*r/i.test(s)) return 'Maruti Wagon R';
+    return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
   // --- API Request Wrapper ---
@@ -76,7 +97,7 @@
       const data = await resp.json().catch(() => ({}));
 
       if (!resp.ok) {
-        throw new Error(data.error || `Server responded with ${resp.status}`);
+        throw new Error(data.error || `Server error (${resp.status})`);
       }
       return data;
     } catch (err) {
@@ -94,9 +115,7 @@
     try {
       const data = await apiCall('/health');
       if (data && data.status === 'ok') {
-        if (dot) {
-          dot.className = 'status-dot online';
-        }
+        if (dot) dot.className = 'status-dot online';
         if (label) {
           const isLocal = STATE.apiUrl.includes('127.0.0.1') || STATE.apiUrl.includes('localhost');
           label.textContent = isLocal ? 'Local: 8787' : 'Cloud Online';
@@ -150,18 +169,16 @@
         if (btnLogout) btnLogout.addEventListener('click', handleLogout);
       }
 
-      // Update unlocked user banner
       const loggedName = $('logged-user-name');
       const loggedRole = $('logged-user-role');
       if (loggedName) loggedName.textContent = STATE.user.name;
-      if (loggedRole) loggedRole.textContent = STATE.user.role.toUpperCase();
+      if (loggedRole) loggedRole.textContent = (STATE.user.role || 'Citizen').toUpperCase();
 
       if (lockedBanner) lockedBanner.style.display = 'none';
       if (unlockedPanel) {
         unlockedPanel.style.display = STATE.currentVehicle ? 'block' : 'none';
       }
 
-      // If vehicle currently active, load chat thread
       if (STATE.currentVehicle) {
         loadChatThread(STATE.currentVehicle.reg);
       }
@@ -170,7 +187,7 @@
       // Guest mode
       if (slot) {
         slot.innerHTML = `
-          <button id="btn-open-auth" class="btn btn-outline-cyan">
+          <button id="btn-open-auth" class="btn btn-glass-cyan">
             <span>🔑</span> <span>Sign In</span>
           </button>
         `;
@@ -243,7 +260,7 @@
     const btnText = btn ? btn.querySelector('.btn-text') : null;
 
     if (spinner) spinner.style.display = 'inline-block';
-    if (btnText) btnText.textContent = 'Checking...';
+    if (btnText) btnText.textContent = 'Verifying...';
     if (btn) btn.disabled = true;
 
     const resultSec = $('vehicle-result-section');
@@ -257,27 +274,30 @@
         id: data.id,
         reg: clean,
         maskedReg: data.maskedReg || maskPlate(clean),
-        make: data.make || 'Registered Vehicle',
-        colour: data.colour || 'Standard',
+        make: formatMakeName(data.make),
+        colour: data.colour ? (data.colour.charAt(0).toUpperCase() + data.colour.slice(1)) : 'Standard Color',
         passCode: data.passCode || '',
         verification: data.verification || 'verified'
       };
 
-      // Populate UI
+      // Populate Realistic Plate and Vehicle Meta
       $('found-plate-masked').textContent = STATE.currentVehicle.maskedReg;
       $('found-vehicle-make').textContent = STATE.currentVehicle.make;
       $('found-vehicle-colour').textContent = STATE.currentVehicle.colour;
+      
+      const vIcon = $('found-vehicle-icon');
+      if (vIcon) vIcon.textContent = getVehicleIcon(STATE.currentVehicle.make);
 
       if (notFoundCard) notFoundCard.style.display = 'none';
       if (foundCard) foundCard.style.display = 'block';
       if (resultSec) resultSec.style.display = 'block';
 
-      // Update advanced options view according to auth state
+      // Update advanced options view
       updateAuthUI();
 
-      // Scroll smoothly to results
+      // Smooth scroll
       resultSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      showToast(`Vehicle found: ${STATE.currentVehicle.maskedReg}`);
+      showToast(`Vehicle verified: ${STATE.currentVehicle.maskedReg}`);
 
     } catch (err) {
       STATE.currentVehicle = null;
@@ -298,10 +318,10 @@
     }
   }
 
-  // --- Pre-Defined Quick Alert Dispatch ---
+  // --- Pre-Defined Quick Alert Dispatch + WhatsApp Link ---
   async function sendQuickAlert(issue, desc, btnEl) {
     if (!STATE.currentVehicle) {
-      showToast('Please check a vehicle plate first.', 'warning');
+      showToast('Please enter a vehicle registration number first.', 'warning');
       return;
     }
 
@@ -313,7 +333,6 @@
 
     try {
       let result;
-      // Try dedicated quick-alert endpoint first
       try {
         result = await apiCall('/api/v1/quick-alert', {
           method: 'POST',
@@ -325,8 +344,7 @@
           })
         });
       } catch (quickErr) {
-        // Fallback to standard /reports + /chats message
-        console.log('Quick alert endpoint fallback to reports:', quickErr);
+        // Fallback to standard /reports
         const repRes = await apiCall('/api/v1/reports', {
           method: 'POST',
           body: JSON.stringify({
@@ -367,6 +385,18 @@
       $('confirm-ref-id').textContent = refId;
       $('confirm-plate').textContent = STATE.currentVehicle.maskedReg;
       $('confirm-issue').textContent = issue;
+
+      // WhatsApp Emergency Alert Message Generation
+      const waBtn = $('btn-whatsapp-share');
+      if (waBtn) {
+        const waText = `🚨 *SAFAR Emergency Vehicle Alert*\n` +
+          `Vehicle: ${STATE.currentVehicle.maskedReg} (${STATE.currentVehicle.make})\n` +
+          `Issue: *${issue}*\n` +
+          `Note: ${desc}\n` +
+          `Ref ID: ${refId}\n\n` +
+          `Delivered anonymously via SAFAR Portal (https://safar-app-p17n.onrender.com)`;
+        waBtn.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(waText)}`;
+      }
 
       openModal('success-modal');
       showToast(`Alert dispatched to owner! Ref: ${refId}`);
@@ -416,15 +446,13 @@
       box.innerHTML = `<div class="chat-bubble system">No messages yet. Send a note to the owner below.</div>`;
       return;
     }
-
-    const currentUserId = STATE.user ? STATE.user.id : '';
     
     box.innerHTML = messages.map(msg => {
       if (msg.isSystem) {
         return `<div class="chat-bubble system">${escapeHtml(msg.text)}</div>`;
       }
       
-      const isFromMe = msg.fromReporter; // reporter perspective
+      const isFromMe = msg.fromReporter;
       const bubbleClass = isFromMe ? 'from-me' : 'from-owner';
       const senderName = isFromMe ? 'You' : (msg.senderAlias || 'Vehicle Owner');
       const timeStr = formatTime(msg.at);
@@ -452,9 +480,7 @@
             renderChatMessages(thread.messages);
           }
         }
-      } catch (e) {
-        // silent polling catch
-      }
+      } catch (e) {}
     }, 3500);
   }
 
@@ -499,7 +525,7 @@
       const counter = $('char-counter');
       if (counter) counter.textContent = '0 / 250';
 
-      showToast('Custom message sent to owner!');
+      showToast('Custom message delivered to owner!');
       loadChatThread(STATE.currentVehicle.reg);
 
     } catch (err) {
@@ -531,9 +557,16 @@
       $('call-callee-label').textContent = res.call.calleeLabel || `Owner • ${STATE.currentVehicle.maskedReg}`;
       $('call-timer').textContent = '00:00';
 
+      // WhatsApp call ping link
+      const waCallPing = $('btn-whatsapp-call-ping');
+      if (waCallPing) {
+        const pingMsg = `📞 *Urgent SAFAR Audio Call*\nA citizen is requesting an urgent anonymous call regarding your vehicle (${STATE.currentVehicle.maskedReg}). Please check your SAFAR app now.`;
+        waCallPing.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(pingMsg)}`;
+      }
+
       openModal('call-modal');
 
-      // Simulate call answer after 2.5s
+      // Optimistic simulated connect after 2.5s
       setTimeout(() => {
         if (!STATE.callActive) return;
         $('call-status-label').textContent = 'Connected (Relay)';
@@ -643,7 +676,7 @@
       showToast(err.message || 'Registration failed', 'error');
     } finally {
       if (spinner) spinner.style.display = 'none';
-      if (btnText) btnText.textContent = 'Create Free Account';
+      if (btnText) btnText.textContent = 'Create Account';
       if (btn) btn.disabled = false;
     }
   }
@@ -684,7 +717,7 @@
     showToast(`API Base URL saved: ${STATE.apiUrl}`);
   }
 
-  // --- Helper UI Helpers ---
+  // --- Helper String Formatters ---
   function escapeHtml(str) {
     if (!str) return '';
     return String(str)
@@ -711,7 +744,7 @@
     const themeBtn = $('theme-toggle');
     if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
 
-    // Plate input formatting
+    // Plate input formatting (no spaces, all uppercase)
     const plateInput = $('vehicle-input');
     if (plateInput) {
       plateInput.addEventListener('input', (e) => {
@@ -727,15 +760,6 @@
         handleVehicleSearch(plateInput.value);
       });
     }
-
-    // Demo pills
-    $$('.demo-pill').forEach(pill => {
-      pill.addEventListener('click', () => {
-        const p = pill.dataset.plate;
-        if (plateInput) plateInput.value = p;
-        handleVehicleSearch(p);
-      });
-    });
 
     // Quick Alerts Click
     $$('.quick-alert-card').forEach(card => {
@@ -777,7 +801,7 @@
     const btnEndCall = $('btn-end-call');
     if (btnEndCall) btnEndCall.addEventListener('click', handleEndCall);
 
-    // Refresh chat
+    // Refresh chat feed
     const btnRefreshChat = $('btn-refresh-chat');
     if (btnRefreshChat) {
       btnRefreshChat.addEventListener('click', () => {
@@ -807,16 +831,6 @@
         if (input) {
           input.type = input.type === 'password' ? 'text' : 'password';
         }
-      });
-    });
-
-    // Demo credential fills
-    $$('.btn-mini-demo').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const u = btn.dataset.user;
-        const p = btn.dataset.pass;
-        $('login-identifier').value = u;
-        $('login-password').value = p;
       });
     });
 
@@ -869,11 +883,9 @@
     initEvents();
     updateAuthUI();
     checkBackendHealth();
-    // Re-check health every 30s
     setInterval(checkBackendHealth, 30000);
   }
 
-  // Bootstrap when DOM is ready
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
