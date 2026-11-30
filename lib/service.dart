@@ -203,7 +203,7 @@ class SafarService extends ChangeNotifier {
     }
     if (liveSync) {
       _syncTimer?.cancel();
-      _syncTimer = Timer.periodic(const Duration(milliseconds: 250), (_) => syncFromRepo());
+      _syncTimer = Timer.periodic(const Duration(milliseconds: 1200), (_) => syncFromRepo());
       _unsubSync?.call();
       _unsubSync = subscribeSync(() => syncFromRepo());
     }

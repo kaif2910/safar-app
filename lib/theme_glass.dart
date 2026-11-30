@@ -146,6 +146,7 @@ class GlassCard extends StatelessWidget {
   final double radius;
   final Color? tint;
   final VoidCallback? onTap;
+  final bool blur;
 
   const GlassCard({
     super.key,
@@ -155,6 +156,7 @@ class GlassCard extends StatelessWidget {
     this.radius = 16,
     this.tint,
     this.onTap,
+    this.blur = false,
   });
 
   @override
@@ -162,40 +164,44 @@ class GlassCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final borderRadius = BorderRadius.circular(radius);
     final fillTop = tint != null
-        ? tint!.withValues(alpha: isDark ? 0.18 : 0.10)
-        : (isDark ? const Color(0xFF1E293B).withValues(alpha: 0.72) : Colors.white.withValues(alpha: 0.80));
+        ? tint!.withValues(alpha: isDark ? 0.22 : 0.12)
+        : (isDark ? const Color(0xFF1E293B).withValues(alpha: 0.84) : Colors.white.withValues(alpha: 0.88));
     final fillBot = tint != null
-        ? tint!.withValues(alpha: isDark ? 0.08 : 0.04)
-        : (isDark ? const Color(0xFF0F172A).withValues(alpha: 0.56) : Colors.white.withValues(alpha: 0.62));
+        ? tint!.withValues(alpha: isDark ? 0.12 : 0.05)
+        : (isDark ? const Color(0xFF0F172A).withValues(alpha: 0.72) : Colors.white.withValues(alpha: 0.74));
     final borderColor = tint != null
         ? tint!.withValues(alpha: isDark ? 0.36 : 0.28)
-        : (isDark ? Colors.white.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.9));
+        : (isDark ? Colors.white.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.92));
+
+    final inner = Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        borderRadius: borderRadius,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [fillTop, fillBot],
+        ),
+        border: Border.all(color: borderColor, width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F172A).withValues(alpha: isDark ? 0.22 : 0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: child,
+    );
 
     final box = ClipRRect(
       borderRadius: borderRadius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            borderRadius: borderRadius,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [fillTop, fillBot],
-            ),
-            border: Border.all(color: borderColor, width: 1),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF0F172A).withValues(alpha: 0.05),
-                blurRadius: 18,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: child,
-        ),
-      ),
+      child: blur
+          ? BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: inner,
+            )
+          : inner,
     );
     final wrapped = onTap == null
         ? box
