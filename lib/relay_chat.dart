@@ -51,7 +51,9 @@ class _RelayChatListPageState extends State<RelayChatListPage> {
                 children: [
                   const Icon(Icons.lock_outline, size: 18, color: SafarColors.primary),
                   const SizedBox(width: 8),
-                  Text('Message Any Vehicle Owner', style: Theme.of(context).textTheme.titleMedium),
+                  Expanded(
+                    child: Text('Message Any Vehicle Owner', style: Theme.of(context).textTheme.titleMedium),
+                  ),
                 ],
               ),
               const SizedBox(height: 4),
