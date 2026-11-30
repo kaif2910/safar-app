@@ -1,0 +1,12 @@
+build/
+.dart_tool/
+.idea/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+*.zip
+.venv/
+__pycache__/
+*.pyc
+android/.gradle/
+.DS_Store
