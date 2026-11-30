@@ -281,6 +281,79 @@ def create_app(store: DatabaseStore | None = None) -> Flask:
             db_store.write_db(data)
             return jsonify({"report": rep}), 201
 
+    @app.post("/api/v1/quick-alert")
+    def quick_alert() -> Any:
+        body = request.get_json(silent=True) or {}
+        reg = str(body.get("reg", ""))
+        issue = str(body.get("issue", "Quick Alert")).strip()
+        desc = str(body.get("desc", "")).strip()
+        reporter_id = str(body.get("reporterId") or f"guest_{int(time.time())}")
+        if not valid_reg(reg):
+            return jsonify({"error": "Invalid vehicle registration number"}), 400
+        with lock:
+            data = db_store.read_db()
+            v = _find_vehicle(data, reg)
+            if not v:
+                return jsonify({"error": "Vehicle not registered on SAFAR"}), 404
+            now = datetime.now()
+            now_iso = now.isoformat()
+            ref = f"SAF-{now.year}-{len(data['reports']) + 1:04d}"
+            rep = {
+                "id": _new_id(data, "r"),
+                "ref": ref,
+                "vehicleId": v["id"],
+                "reporterId": reporter_id,
+                "issue": issue,
+                "desc": desc or f"Quick alert sent: {issue}",
+                "at": now_iso,
+                "status": "fresh",
+                "flagged": False,
+                "flagReason": "",
+            }
+            data["reports"].append(rep)
+            thread = next((t for t in data["chats"] if t["vehicleId"] == v["id"] and t["reporterId"] == reporter_id), None)
+            if not thread:
+                alias = f"Guest #{100 + (int(data.get('seq', 0)) % 900)}"
+                thread = {
+                    "id": _new_id(data, "ch"),
+                    "vehicleId": v["id"],
+                    "reporterId": reporter_id,
+                    "reporterAlias": alias,
+                    "ownerAlias": f"Owner • {mask_reg(v['reg'])}",
+                    "reportId": rep["id"],
+                    "updatedAt": now_iso,
+                    "messages": [
+                        {"id": _new_id(data, "m"), "senderAlias": "SAFAR", "text": "Anonymous Quick Alert received.", "at": now_iso, "fromReporter": True, "isSystem": True}
+                    ],
+                }
+                data["chats"].append(thread)
+            msg_text = f"🚨 {issue}" + (f": {desc}" if desc else "")
+            msg = {
+                "id": _new_id(data, "m"),
+                "senderAlias": thread["reporterAlias"],
+                "text": msg_text,
+                "at": now_iso,
+                "fromReporter": True,
+                "isSystem": False,
+            }
+            thread["messages"].append(msg)
+            thread["updatedAt"] = now_iso
+            data["notifs"].insert(0, {
+                "id": _new_id(data, "n"),
+                "userId": v["ownerId"],
+                "reportId": rep["id"],
+                "title": f"🚨 {issue} ({mask_reg(v['reg'])}) - {ref}",
+                "at": now_iso,
+                "read": False,
+            })
+            db_store.write_db(data)
+            return jsonify({
+                "status": "sent",
+                "report": rep,
+                "threadId": thread["id"],
+                "message": msg
+            }), 201
+
     @app.get("/api/v1/chats")
     def list_chats() -> Any:
         with lock:

@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAFAR — Anonymous Vehicle Alert Portal</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body class="dark-mode">
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <img src="logo.png" alt="SAFAR Logo" class="brand-logo" onerror="this.style.display='none'">
+        <div class="brand-text">
+          <div class="brand-title">SAFAR <span class="badge-mini">WEB</span></div>
+          <div class="brand-tagline">Anonymous Vehicle Alert System</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Backend Status Badge -->
+        <div class="backend-pill" id="backend-status" title="Click to configure backend API URL">
+          <span class="status-dot online"></span>
+          <span class="status-label">Cloud Online</span>
+        </div>
+
+        <!-- Dark/Light Mode Toggle -->
+        <button id="theme-toggle" class="icon-btn" title="Toggle Dark/Light Mode" aria-label="Toggle theme">
+          <span id="theme-icon">🌙</span>
+        </button>
+
+        <!-- Auth Button / User Profile -->
+        <div id="auth-header-slot">
+          <button id="btn-open-auth" class="btn btn-outline-cyan">
+            <span>🔑</span> <span>Sign In</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-content">
+    
+    <!-- Hero / Search Section -->
+    <section class="hero-section">
+      <div class="hero-badge">🚨 Instant & Anonymous Community Alerts</div>
+      <h1 class="hero-heading">Spotted an issue with a vehicle?</h1>
+      <p class="hero-subtitle">
+        Enter the registration number to alert the vehicle owner immediately. 
+        <strong>No account required</strong> for quick pre-defined safety alerts.
+      </p>
+
+      <!-- License Plate Input Card -->
+      <div class="plate-search-card">
+        <form id="plate-form" class="plate-form" onsubmit="return false;">
+          <div class="plate-input-container">
+            <div class="ind-badge">
+              <span class="ind-flag">🇮🇳</span>
+              <span class="ind-text">IND</span>
+            </div>
+            <input 
+              type="text" 
+              id="vehicle-input" 
+              class="plate-input" 
+              placeholder="MH 01 AB 1234" 
+              maxlength="12" 
+              autocomplete="off" 
+              spellcheck="false" 
+              required
+            >
+          </div>
+          <button type="submit" id="btn-search-plate" class="btn btn-primary search-btn">
+            <span class="btn-text">Check Vehicle</span>
+            <span class="btn-spinner" style="display:none;"></span>
+          </button>
+        </form>
+
+        <!-- Demo Plates Quick Pills -->
+        <div class="demo-pills-row">
+          <span class="demo-label">Quick Demo Plates:</span>
+          <button type="button" class="demo-pill" data-plate="MH01AB1234">MH01AB1234</button>
+          <button type="button" class="demo-pill" data-plate="MH02CD1234">MH02CD1234</button>
+          <button type="button" class="demo-pill" data-plate="MH01DK2174">MH01DK2174</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic Vehicle Result Section -->
+    <section id="vehicle-result-section" class="vehicle-result-section" style="display: none;">
+      
+      <!-- NOT REGISTERED STATE -->
+      <div id="vehicle-not-found" class="card result-card not-found-card" style="display: none;">
+        <div class="result-icon-wrap warning-wrap">⚠️</div>
+        <div class="result-info">
+          <h3 class="result-title">Vehicle Not Registered on SAFAR</h3>
+          <p class="result-desc">
+            Vehicle <strong id="searched-plate-label"></strong> was not found in our database. 
+            Only vehicle owners who have registered their plates on SAFAR can receive automated notifications.
+          </p>
+          <div class="alert-tip">
+            💡 If this is your vehicle, you can register it on the SAFAR Mobile App or Sign In below to add it.
+          </div>
+        </div>
+      </div>
+
+      <!-- REGISTERED VEHICLE FOUND STATE -->
+      <div id="vehicle-found" class="vehicle-found-container" style="display: none;">
+        
+        <!-- Vehicle Info Header Card -->
+        <div class="card vehicle-header-card">
+          <div class="vehicle-plate-pill">
+            <span class="plate-flag">🇮🇳</span>
+            <span id="found-plate-masked" class="plate-number">MH01••34</span>
+          </div>
+          <div class="vehicle-meta">
+            <div class="meta-row">
+              <span id="found-vehicle-make" class="vehicle-model">Tata Nexon EV</span>
+              <span class="bullet">•</span>
+              <span id="found-vehicle-colour" class="vehicle-color">White</span>
+            </div>
+            <div class="verified-tag">
+              <span class="check-icon">✓</span> Verified SAFAR Owner
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Pre-Defined Alerts Section (NO LOGIN NEEDED) -->
+        <div class="quick-alerts-container">
+          <div class="section-title-wrap">
+            <h2 class="section-title">⚡ Send Pre-Defined Quick Alert</h2>
+            <span class="section-tag">Free • Anonymous • No Login Required</span>
+          </div>
+          <p class="section-subtitle">
+            Click any button below to immediately send an anonymous notification to the owner:
+          </p>
+
+          <div class="quick-alerts-grid" id="quick-alerts-grid">
+            <!-- 1. Door Open -->
+            <button class="quick-alert-card" data-issue="Door Open / Ajar" data-desc="Your vehicle door appears to be open or unlatched. Please secure it.">
+              <span class="alert-icon">🚪</span>
+              <div class="alert-text">
+                <span class="alert-name">Door Open / Ajar</span>
+                <span class="alert-hint">Door is open or not closed properly</span>
+              </div>
+            </button>
+
+            <!-- 2. Lights Left On -->
+            <button class="quick-alert-card" data-issue="Lights Left On" data-desc="Your vehicle headlights, parking lights, or hazard lights are on.">
+              <span class="alert-icon">💡</span>
+              <div class="alert-text">
+                <span class="alert-name">Lights Left On</span>
+                <span class="alert-hint">Headlights or hazards draining battery</span>
+              </div>
+            </button>
+
+            <!-- 3. Blocking Way / Gate -->
+            <button class="quick-alert-card" data-issue="Blocking Way / Gate" data-desc="Your vehicle is blocking an entrance, gate, or another parked car.">
+              <span class="alert-icon">⚠️</span>
+              <div class="alert-text">
+                <span class="alert-name">Blocking Way / Gate</span>
+                <span class="alert-hint">Vehicle parked obstructing traffic or driveway</span>
+              </div>
+            </button>
+
+            <!-- 4. Window Rolled Down -->
+            <button class="quick-alert-card" data-issue="Window Rolled Down" data-desc="One of your vehicle windows is left open/rolled down.">
+              <span class="alert-icon">🪟</span>
+              <div class="alert-text">
+                <span class="alert-name">Window Down</span>
+                <span class="alert-hint">Window is open, rain or theft risk</span>
+              </div>
+            </button>
+
+            <!-- 5. Car Alarm Ringing -->
+            <button class="quick-alert-card" data-issue="Car Alarm Blaring" data-desc="Your vehicle security alarm has been triggered and is sounding.">
+              <span class="alert-icon">🚨</span>
+              <div class="alert-text">
+                <span class="alert-name">Alarm Blaring</span>
+                <span class="alert-hint">Theft or security alarm is ringing</span>
+              </div>
+            </button>
+
+            <!-- 6. Flat / Low Tyre -->
+            <button class="quick-alert-card" data-issue="Flat / Low Tyre" data-desc="Your vehicle tyre appears flat or dangerously low on pressure.">
+              <span class="alert-icon">🛞</span>
+              <div class="alert-text">
+                <span class="alert-name">Flat / Low Tyre</span>
+                <span class="alert-hint">Punctured or flat tyre spotted</span>
+              </div>
+            </button>
+
+            <!-- 7. Item on Roof / Boot -->
+            <button class="quick-alert-card" data-issue="Item Left Outside" data-desc="Something appears to be left on the vehicle roof, trunk, or bonnet.">
+              <span class="alert-icon">📦</span>
+              <div class="alert-text">
+                <span class="alert-name">Item on Roof / Boot</span>
+                <span class="alert-hint">Bag, keys, coffee, or package on vehicle</span>
+              </div>
+            </button>
+
+            <!-- 8. No Parking / Tow Zone -->
+            <button class="quick-alert-card" data-issue="Wrong / Tow Zone" data-desc="Vehicle is parked in a strictly restricted or tow-away zone.">
+              <span class="alert-icon">🚫</span>
+              <div class="alert-text">
+                <span class="alert-name">No Parking Zone</span>
+                <span class="alert-hint">Risk of towing or traffic challan</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Message & Direct Call Section -->
+        <div class="advanced-actions-section">
+          
+          <!-- STATE A: LOCKED BANNER FOR GUESTS -->
+          <div id="locked-guest-banner" class="locked-card">
+            <div class="locked-badge">🔒 ADVANCED OPTIONS</div>
+            <h3 class="locked-title">Need to type a custom message or call the owner?</h3>
+            <p class="locked-desc">
+              Custom text chatting and direct anonymous calling require a free registered account to prevent spam and protect driver safety.
+            </p>
+            <div class="locked-buttons">
+              <button id="btn-unlock-custom-msg" class="btn btn-outline-cyan">
+                <span>💬</span> <span>Write Custom Message (Sign In)</span>
+              </button>
+              <button id="btn-unlock-call" class="btn btn-outline-amber">
+                <span>📞</span> <span>Call Owner Directly (Sign In)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- STATE B: UNLOCKED FOR LOGGED-IN USERS -->
+          <div id="unlocked-user-panel" class="unlocked-panel" style="display: none;">
+            
+            <!-- User Status Row -->
+            <div class="logged-as-banner">
+              <span>👤 Sending as: <strong id="logged-user-name">User</strong> (<span id="logged-user-role">Reporter</span>)</span>
+              <span class="privacy-note">🛡️ Your phone number & identity remain masked</span>
+            </div>
+
+            <!-- Custom Message Composer -->
+            <div class="card custom-msg-card">
+              <h3 class="card-subtitle">💬 Send Custom Message</h3>
+              <form id="custom-msg-form" onsubmit="return false;">
+                <textarea 
+                  id="custom-msg-input" 
+                  class="custom-textarea" 
+                  rows="3" 
+                  placeholder="Type your message here... (e.g., 'A delivery truck accidentally scratched your side mirror 5 minutes ago')"
+                  maxlength="250"
+                  required
+                ></textarea>
+                <div class="msg-form-footer">
+                  <span id="char-counter" class="char-counter">0 / 250</span>
+                  <button type="submit" id="btn-send-custom-msg" class="btn btn-primary">
+                    <span>Send Message</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Direct Masked Call Box -->
+            <div class="card call-action-card">
+              <div class="call-card-content">
+                <div>
+                  <h3 class="card-subtitle">📞 Anonymous Masked Call</h3>
+                  <p class="call-desc">Connect with the owner via our secure relay server. Neither party sees each other's phone number.</p>
+                </div>
+                <button type="button" id="btn-start-call" class="btn btn-call">
+                  <span>📞 Call Owner</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Real-Time Chat Stream -->
+            <div class="card chat-stream-card" id="chat-stream-card" style="display: none;">
+              <div class="chat-header">
+                <div class="chat-title">
+                  <span>💬 Live Thread</span>
+                  <span class="live-dot"></span>
+                </div>
+                <button id="btn-refresh-chat" class="btn-text-link">↻ Refresh</button>
+              </div>
+              <div id="chat-messages-box" class="chat-messages-box">
+                <!-- Messages populated via JS -->
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Why SAFAR Section -->
+    <section class="features-section">
+      <h2 class="features-heading">Why Use SAFAR Web Portal?</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feat-icon">🛡️</div>
+          <h3>100% Privacy Protected</h3>
+          <p>You never share your phone number or email with the vehicle owner, and their personal details remain confidential.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feat-icon">⚡</div>
+          <h3>Zero-Install Quick Alerts</h3>
+          <p>Spotted an open door or flat tyre on the street? Send an urgent pre-defined notification in under 5 seconds without installing an app.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feat-icon">📱</div>
+          <h3>Unified with SAFAR App</h3>
+          <p>Alerts sent from this website are instantly delivered to the owner's mobile app and smartwatch in real-time.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Auth Modal (Login / Register) -->
+  <div id="auth-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-card">
+      <button class="modal-close-btn" id="btn-close-auth" aria-label="Close modal">×</button>
+      
+      <!-- Modal Tabs -->
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active">Sign In</button>
+        <button id="tab-register" class="auth-tab">Create Account</button>
+      </div>
+
+      <!-- Auth Context Banner (shown when user was redirected) -->
+      <div id="auth-prompt-banner" class="auth-prompt-banner" style="display: none;">
+        <span>🔒 Please sign in or register to unlock custom chat and masked calling.</span>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form" class="auth-form">
+        <div class="form-group">
+          <label for="login-identifier">Email or Vehicle Number</label>
+          <input 
+            type="text" 
+            id="login-identifier" 
+            class="form-control" 
+            placeholder="e.g. kaif282907@gmail.com or MH01AB1234" 
+            required
+            autocomplete="username"
+          >
+          <span class="field-hint">Vehicle owners can log in directly with their vehicle plate.</span>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <div class="password-wrap">
+            <input 
+              type="password" 
+              id="login-password" 
+              class="form-control" 
+              placeholder="Enter your password" 
+              required
+              autocomplete="current-password"
+            >
+            <button type="button" class="toggle-pwd-btn" data-target="login-password">👁️</button>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" id="btn-submit-login" class="btn btn-primary btn-block">
+            <span class="btn-text">Sign In</span>
+            <span class="btn-spinner" style="display:none;"></span>
+          </button>
+        </div>
+        <div class="quick-creds-box">
+          <span class="demo-label">Demo Credentials:</span>
+          <button type="button" class="btn-mini-demo" data-user="MH01AB1234" data-pass="demo123">Owner: MH01AB1234 / demo123</button>
+          <button type="button" class="btn-mini-demo" data-user="kaif282907@gmail.com" data-pass="kaif2805">Admin: kaif282907@gmail.com</button>
+        </div>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="register-form" class="auth-form" style="display: none;">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input 
+            type="text" 
+            id="reg-name" 
+            class="form-control" 
+            placeholder="e.g. Rahul Sharma" 
+            required
+            autocomplete="name"
+          >
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email Address</label>
+          <input 
+            type="email" 
+            id="reg-email" 
+            class="form-control" 
+            placeholder="e.g. rahul@example.com" 
+            required
+            autocomplete="email"
+          >
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password (min 4 characters)</label>
+          <div class="password-wrap">
+            <input 
+              type="password" 
+              id="reg-password" 
+              class="form-control" 
+              placeholder="Create a password" 
+              minlength="4" 
+              required
+              autocomplete="new-password"
+            >
+            <button type="button" class="toggle-pwd-btn" data-target="reg-password">👁️</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="reg-role">I am using SAFAR as a:</label>
+          <select id="reg-role" class="form-control">
+            <option value="reporter" selected>Citizen / Reporter (Alert others)</option>
+            <option value="owner">Vehicle Owner (Receive alerts for my car)</option>
+            <option value="driver">Commercial Driver</option>
+          </select>
+        </div>
+        <div class="form-actions">
+          <button type="submit" id="btn-submit-register" class="btn btn-primary btn-block">
+            <span class="btn-text">Create Free Account</span>
+            <span class="btn-spinner" style="display:none;"></span>
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- Alert Sent Confirmation Modal -->
+  <div id="success-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-card modal-center text-center">
+      <div class="success-icon-wrap">🎉</div>
+      <h2 class="modal-title">Alert Dispatched Successfully!</h2>
+      <p class="modal-subtitle">
+        Your alert has been delivered to the vehicle owner.
+      </p>
+
+      <div class="confirmation-details">
+        <div class="confirm-row">
+          <span class="confirm-label">Reference ID:</span>
+          <span id="confirm-ref-id" class="confirm-val">SAF-2026-0001</span>
+        </div>
+        <div class="confirm-row">
+          <span class="confirm-label">Target Vehicle:</span>
+          <span id="confirm-plate" class="confirm-val">MH01••34</span>
+        </div>
+        <div class="confirm-row">
+          <span class="confirm-label">Alert Category:</span>
+          <span id="confirm-issue" class="confirm-val">Door Open</span>
+        </div>
+        <div class="confirm-row">
+          <span class="confirm-label">Your Privacy:</span>
+          <span class="confirm-val privacy-green">100% Anonymous (Guest)</span>
+        </div>
+      </div>
+
+      <div class="modal-actions-stacked">
+        <button id="btn-close-success" class="btn btn-primary btn-block">Done / Return</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Call Simulation Modal -->
+  <div id="call-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-card modal-center text-center call-modal-card">
+      <div class="call-pulse-avatar">
+        <span>🚘</span>
+      </div>
+      <h3 id="call-status-label" class="call-status-title">Ringing Owner...</h3>
+      <p id="call-callee-label" class="call-callee-info">Owner • MH01••34</p>
+      <div id="call-timer" class="call-timer">00:00</div>
+      <p class="call-safe-note">🛡️ SAFAR Encrypted Audio Relay • Masked Numbers</p>
+      
+      <div class="call-actions">
+        <button id="btn-end-call" class="btn btn-danger-circle" title="End Call">
+          <span>❌</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backend Settings Modal -->
+  <div id="settings-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-card">
+      <button class="modal-close-btn" id="btn-close-settings" aria-label="Close modal">×</button>
+      <h2 class="modal-title">Backend API Configuration</h2>
+      <p class="modal-subtitle">Switch between Render Cloud backend and Local development backend.</p>
+
+      <form id="settings-form" onsubmit="return false;">
+        <div class="form-group">
+          <label for="api-url-input">API Base URL</label>
+          <input 
+            type="url" 
+            id="api-url-input" 
+            class="form-control" 
+            value="https://safar-app-p17n.onrender.com" 
+            required
+          >
+        </div>
+
+        <div class="settings-presets">
+          <button type="button" class="btn-preset" data-url="https://safar-app-p17n.onrender.com">
+            ☁️ Render Cloud
+          </button>
+          <button type="button" class="btn-preset" data-url="http://127.0.0.1:8787">
+            💻 Local Port 8787
+          </button>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" id="btn-test-connection" class="btn btn-outline-cyan">
+            Test Ping
+          </button>
+          <button type="button" id="btn-save-settings" class="btn btn-primary">
+            Save & Connect
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="footer-container">
+      <div class="footer-copy">
+        © 2026 SAFAR • Safe Anonymous Feedback & Alert Relay. All rights reserved.
+      </div>
+      <div class="footer-links">
+        <a href="#" id="link-settings">API Settings</a>
+        <span class="sep">•</span>
+        <a href="https://github.com/kaif2910/safar-app" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
