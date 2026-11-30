@@ -225,8 +225,8 @@ a {
   gap: 0.65rem;
 }
 
-/* Backend status pill */
-.backend-pill {
+/* Live status pill */
+.system-status-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -236,12 +236,8 @@ a {
   border-radius: var(--radius-full);
   font-size: 0.75rem;
   font-weight: 600;
-  cursor: pointer;
-  transition: var(--transition);
-}
-.backend-pill:hover {
-  border-color: var(--primary-cyan);
-  background: var(--bg-card-hover);
+  color: var(--text-secondary);
+  user-select: none;
 }
 
 .status-dot {

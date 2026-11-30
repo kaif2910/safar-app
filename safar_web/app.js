@@ -8,7 +8,7 @@
 
   // --- State & Storage ---
   const STATE = {
-    apiUrl: localStorage.getItem('safar_api_url') || 'https://safar-app-p17n.onrender.com',
+    apiUrl: 'https://safar-app-p17n.onrender.com',
     user: JSON.parse(localStorage.getItem('safar_user') || 'null'),
     guestId: localStorage.getItem('safar_guest_id') || ('guest_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2, 5)),
     theme: localStorage.getItem('safar_theme') || 'dark',
@@ -108,7 +108,7 @@
 
   // --- Backend Health Check ---
   async function checkBackendHealth() {
-    const statusPill = $('backend-status');
+    const statusPill = document.querySelector('.system-status-pill');
     const dot = statusPill ? statusPill.querySelector('.status-dot') : null;
     const label = statusPill ? statusPill.querySelector('.status-label') : null;
 
@@ -116,14 +116,11 @@
       const data = await apiCall('/health');
       if (data && data.status === 'ok') {
         if (dot) dot.className = 'status-dot online';
-        if (label) {
-          const isLocal = STATE.apiUrl.includes('127.0.0.1') || STATE.apiUrl.includes('localhost');
-          label.textContent = isLocal ? 'Local: 8787' : 'Cloud Online';
-        }
+        if (label) label.textContent = 'Live';
       }
     } catch (e) {
       if (dot) dot.className = 'status-dot error';
-      if (label) label.textContent = 'Offline / Retrying';
+      if (label) label.textContent = 'Offline';
     }
   }
 
@@ -662,42 +659,6 @@
     }
   }
 
-  // --- Backend Settings ---
-  function openSettingsModal() {
-    const input = $('api-url-input');
-    if (input) input.value = STATE.apiUrl;
-    openModal('settings-modal');
-  }
-
-  async function handleTestConnection() {
-    const input = $('api-url-input');
-    const testUrl = (input ? input.value : STATE.apiUrl).replace(/\/+$/, '');
-    
-    showToast(`Testing ${testUrl}...`);
-    try {
-      const resp = await fetch(`${testUrl}/health`);
-      const data = await resp.json();
-      if (data && data.status === 'ok') {
-        showToast(`Connected successfully! Engine: ${data.engine}`);
-      } else {
-        showToast('Server responded but health status was not ok', 'warning');
-      }
-    } catch (e) {
-      showToast(`Could not connect: ${e.message}`, 'error');
-    }
-  }
-
-  function handleSaveSettings() {
-    const input = $('api-url-input');
-    if (!input || !input.value.trim()) return;
-
-    STATE.apiUrl = input.value.trim().replace(/\/+$/, '');
-    localStorage.setItem('safar_api_url', STATE.apiUrl);
-    closeModal('settings-modal');
-    checkBackendHealth();
-    showToast(`API Base URL saved: ${STATE.apiUrl}`);
-  }
-
   // --- Helper String Formatters ---
   function escapeHtml(str) {
     if (!str) return '';
@@ -821,32 +782,6 @@
 
     const btnCloseSuccess = $('btn-close-success');
     if (btnCloseSuccess) btnCloseSuccess.addEventListener('click', () => closeModal('success-modal'));
-
-    const btnCloseSettings = $('btn-close-settings');
-    if (btnCloseSettings) btnCloseSettings.addEventListener('click', () => closeModal('settings-modal'));
-
-    // Settings modal triggers
-    const backendStatus = $('backend-status');
-    if (backendStatus) backendStatus.addEventListener('click', openSettingsModal);
-
-    const linkSettings = $('link-settings');
-    if (linkSettings) linkSettings.addEventListener('click', (e) => {
-      e.preventDefault();
-      openSettingsModal();
-    });
-
-    const btnTestConn = $('btn-test-connection');
-    if (btnTestConn) btnTestConn.addEventListener('click', handleTestConnection);
-
-    const btnSaveSettings = $('btn-save-settings');
-    if (btnSaveSettings) btnSaveSettings.addEventListener('click', handleSaveSettings);
-
-    // Preset buttons in settings
-    $$('.btn-preset').forEach(btn => {
-      btn.addEventListener('click', () => {
-        $('api-url-input').value = btn.dataset.url;
-      });
-    });
 
     // Close modals on clicking backdrop
     $$('.modal-overlay').forEach(overlay => {

@@ -35,10 +35,10 @@
       </div>
 
       <div class="header-actions">
-        <!-- Backend Status Badge -->
-        <div class="backend-pill" id="backend-status" title="Click to view backend connection settings">
+        <!-- Live System Status Badge -->
+        <div class="system-status-pill">
           <span class="status-dot online"></span>
-          <span class="status-label">Cloud Online</span>
+          <span class="status-label">Live</span>
         </div>
 
         <!-- Dark/Light Mode Toggle -->
@@ -527,55 +527,13 @@
     </div>
   </div>
 
-  <!-- Backend Settings Modal -->
-  <div id="settings-modal" class="modal-overlay" style="display: none;">
-    <div class="modal-card">
-      <button class="modal-close-btn" id="btn-close-settings" aria-label="Close modal">×</button>
-      <h2 class="modal-title">API Server Settings</h2>
-      <p class="modal-subtitle">Configure backend API connection.</p>
-
-      <form id="settings-form" onsubmit="return false;">
-        <div class="form-group">
-          <label for="api-url-input">API Base URL</label>
-          <input 
-            type="url" 
-            id="api-url-input" 
-            class="form-control" 
-            value="https://safar-app-p17n.onrender.com" 
-            required
-          >
-        </div>
-
-        <div class="settings-presets">
-          <button type="button" class="btn-preset" data-url="https://safar-app-p17n.onrender.com">
-            ☁️ Render Cloud
-          </button>
-          <button type="button" class="btn-preset" data-url="http://127.0.0.1:8787">
-            💻 Local 8787
-          </button>
-        </div>
-
-        <div class="form-actions">
-          <button type="button" id="btn-test-connection" class="btn btn-outline-cyan">
-            Test Ping
-          </button>
-          <button type="button" id="btn-save-settings" class="btn btn-primary">
-            Save & Connect
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- Footer -->
   <footer class="app-footer">
     <div class="footer-container">
       <div class="footer-copy">
-        © 2026 SAFAR • Safe Anonymous Feedback & Alert Relay.
+        © 2026 SAFAR • Safe Anonymous Feedback & Alert Relay. All rights reserved.
       </div>
       <div class="footer-links">
-        <a href="#" id="link-settings">API Settings</a>
-        <span class="sep">•</span>
         <a href="https://github.com/kaif2910/safar-app" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
