@@ -20,7 +20,12 @@ class LocalRepository implements Repository {
   bool _loadedUrl = false;
   bool lastRemoteOk = false;
 
-  String get syncUrl => _explicitUrl ?? _savedCustomUrl ?? defaultSyncUrl();
+  String get syncUrl {
+    if (_explicitUrl != null) return _explicitUrl;
+    const envUrl = String.fromEnvironment('SAFAR_API_URL');
+    if (envUrl.trim().isNotEmpty) return defaultSyncUrl();
+    return _savedCustomUrl ?? defaultSyncUrl();
+  }
 
   Future<void> _ensureUrlLoaded() async {
     if (_loadedUrl) return;

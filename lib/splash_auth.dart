@@ -145,11 +145,20 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  void _submitAuth() {
+  Future<void> _submitAuth() async {
     final s = context.read<SafarService>();
     try {
       if (!_registerMode) {
-        s.loginWithCredentials(_idCtrl.text, _passCtrl.text);
+        try {
+          s.loginWithCredentials(_idCtrl.text, _passCtrl.text);
+        } catch (firstErr) {
+          if ('$firstErr'.startsWith('No account found')) {
+            await s.syncFromRepo();
+            s.loginWithCredentials(_idCtrl.text, _passCtrl.text);
+          } else {
+            rethrow;
+          }
+        }
       } else {
         final plate = _regPlateCtrl.text.trim();
         if (_regRole == Role.owner && plate.isNotEmpty) {
@@ -195,6 +204,7 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       }
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
     }
   }
